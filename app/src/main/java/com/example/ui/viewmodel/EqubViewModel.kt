@@ -76,11 +76,14 @@ class EqubViewModel(application: Application) : AndroidViewModel(application) {
     val allMembers: StateFlow<List<EqubMember>> = repository.membersFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val summary: StateFlow<EqubSummary> = allMembers
-        .combine(_uiState) { members, _ ->
-            computeSummary(members)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EqubSummary())
+    private val dayTicker = MutableStateFlow(System.currentTimeMillis())
+
+    val summary: StateFlow<EqubSummary> = combine(
+        allMembers,
+        dayTicker
+    ) { members, nowMillis ->
+        computeSummary(members, nowMillis)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EqubSummary())
 
     val filteredMembers: StateFlow<List<EqubMember>> = combine(
         allMembers,
@@ -121,6 +124,12 @@ class EqubViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         observeConnectivity(application)
+        viewModelScope.launch {
+            while (true) {
+                delay(60_000L)
+                dayTicker.value = System.currentTimeMillis()
+            }
+        }
     }
 
     private fun observeConnectivity(context: Context) {
@@ -679,10 +688,13 @@ class EqubViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         const val ADMIN_IDLE_TIMEOUT_MS = 5 * 60 * 1000L
 
-        fun computeSummary(members: List<EqubMember>): EqubSummary {
+        fun computeSummary(
+            members: List<EqubMember>,
+            referenceMillis: Long = System.currentTimeMillis()
+        ): EqubSummary {
             return EqubSummary(
                 totalMembers = members.size,
-                totalDailyRate = members.sumOf { it.dailyRate },
+                todayIncome = members.sumOf { it.collectedOnDay(referenceMillis) },
                 totalCollected = members.sumOf { it.collected },
                 totalTaken = members.sumOf { it.taken },
                 totalServiceFee = members.sumOf { it.serviceFee },

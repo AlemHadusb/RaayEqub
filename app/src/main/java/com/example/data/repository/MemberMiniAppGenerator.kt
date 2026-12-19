@@ -59,8 +59,8 @@ object MemberMiniAppGenerator {
     .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); object-fit: contain; padding: 3px; background: #fff; }
-    .logo-lg { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--gold); object-fit: contain; padding: 5px; background: #fff; display: block; margin: 0 auto 10px; }
+    .logo { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; background: var(--green-deep); }
+    .logo-lg { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--gold); object-fit: cover; background: var(--green-deep); display: block; margin: 0 auto 10px; }
     .pill { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
     .pill.online { background: var(--green-soft); color: var(--green); border-color: rgba(27,94,32,0.25); }
     .pill.offline { background: #FFF3E0; color: #E65100; border-color: rgba(230,81,0,0.25); }

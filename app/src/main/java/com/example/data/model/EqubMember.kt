@@ -3,6 +3,7 @@ package com.example.data.model
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.security.FormatUtils
 import com.squareup.moshi.JsonClass
 
 @Entity(
@@ -22,6 +23,7 @@ data class EqubMember(
     val phone: String,
     val dailyRate: Long,
     val days: Map<Int, Long> = emptyMap(),
+    val dayTimestamps: Map<Int, Long> = emptyMap(),
     val taken: Long = 0L,
     val serviceFee: Long = 0L,
     val updatedAt: Long = System.currentTimeMillis()
@@ -30,6 +32,15 @@ data class EqubMember(
         get() = days.entries
             .filter { it.key in 1..180 && it.value > 0L }
             .sumOf { it.value }
+
+    fun collectedOnDay(referenceMillis: Long = System.currentTimeMillis()): Long {
+        return days.entries
+            .filter { (day, amount) ->
+                day in 1..CYCLE_DAYS && amount > 0L &&
+                    FormatUtils.isSameCalendarDay(dayTimestamps[day] ?: 0L, referenceMillis)
+            }
+            .sumOf { it.value }
+    }
 
     val balance: Long
         get() = (collected - taken) - serviceFee
@@ -68,7 +79,7 @@ data class EqubMember(
 
 data class EqubSummary(
     val totalMembers: Int = 0,
-    val totalDailyRate: Long = 0L,
+    val todayIncome: Long = 0L,
     val totalCollected: Long = 0L,
     val totalTaken: Long = 0L,
     val totalServiceFee: Long = 0L,

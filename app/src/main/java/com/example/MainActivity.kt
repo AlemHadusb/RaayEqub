@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.fragment.app.FragmentActivity
 import java.io.File
@@ -67,6 +69,7 @@ import com.example.ui.screens.MembersScreen
 import com.example.ui.screens.QuickPaymentScreen
 import com.example.ui.screens.ReportScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SplashIntroScreen
 import com.example.ui.theme.DarkGreenPrimary
 import com.example.ui.theme.RaayEqubTheme
 import com.example.ui.viewmodel.AuthSession
@@ -116,6 +119,7 @@ fun RaayEqubApp(
     val filteredMembers by viewModel.filteredMembers.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
 
+    var showIntroSplash by rememberSaveable { mutableStateOf(true) }
     var showAddMemberDialog by remember { mutableStateOf(false) }
     var suggestedSerial by remember { mutableStateOf(1) }
     var suggestedMemberId by remember { mutableStateOf("RQ-01") }
@@ -280,21 +284,33 @@ fun RaayEqubApp(
         }
     }
 
-    if (!uiState.isInitialized) {
-        Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = DarkGreenPrimary)
+    Crossfade(
+        targetState = showIntroSplash,
+        animationSpec = tween(durationMillis = 420),
+        label = "splash_to_app_crossfade"
+    ) { showingSplash ->
+        if (showingSplash) {
+            SplashIntroScreen(
+                onFinished = { showIntroSplash = false }
+            )
+        } else if (!uiState.isInitialized) {
+            Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = DarkGreenPrimary)
+                }
             }
-        }
-        return
-    }
-
-    when (val session = uiState.session) {
+        } else {
+            Crossfade(
+                targetState = uiState.session,
+                animationSpec = tween(durationMillis = 320),
+                label = "session_crossfade"
+            ) { session ->
+    when (session) {
         is AuthSession.LoggedOut -> {
             Scaffold(
                 snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -642,6 +658,9 @@ fun RaayEqubApp(
                     },
                     onDismiss = { showRestoreBackupDialog = false }
                 )
+            }
+        }
+    }
             }
         }
     }

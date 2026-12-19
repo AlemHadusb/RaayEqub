@@ -280,8 +280,8 @@ fun DashboardScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             StatTileCard(
-                                label = "ማዓልታዊ ኣታዊ (ድማር)",
-                                value = FormatUtils.formatBirr(summary.totalDailyRate),
+                                label = "ማዓልታዊ ኣታዊ (ሎማዓንቲ)",
+                                value = FormatUtils.formatBirr(summary.todayIncome),
                                 valueColor = DarkGreenPrimary,
                                 containerColor = SoftGreenContainer.copy(alpha = 0.6f),
                                 modifier = Modifier

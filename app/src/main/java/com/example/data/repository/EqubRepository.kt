@@ -113,21 +113,30 @@ class EqubRepository(
         }
     }
 
-    suspend fun recordDayPayment(memberId: Long, day: Int, amount: Long): Result<EqubMember> {
+    suspend fun recordDayPayment(
+        memberId: Long,
+        day: Int,
+        amount: Long,
+        paymentTimestamp: Long = System.currentTimeMillis()
+    ): Result<EqubMember> {
         if (day !in 1..EqubMember.CYCLE_DAYS) {
             return Result.failure(IllegalArgumentException("መዓልቲ ካብ 1 ክሳብ 180 ክኸውን ኣለዎ።"))
         }
         val current = memberDao.getMemberById(memberId)
             ?: return Result.failure(IllegalStateException("ኣባል ኣይተረኸበን።"))
         val newDays = current.days.toMutableMap()
+        val newTimestamps = current.dayTimestamps.toMutableMap()
         if (amount <= 0L) {
             newDays.remove(day)
+            newTimestamps.remove(day)
         } else {
             newDays[day] = amount
+            newTimestamps[day] = paymentTimestamp
         }
         val updated = current.copy(
             days = newDays,
-            updatedAt = System.currentTimeMillis()
+            dayTimestamps = newTimestamps,
+            updatedAt = paymentTimestamp
         )
         memberDao.updateMember(updated)
         return Result.success(updated)
@@ -269,7 +278,11 @@ class EqubRepository(
                 if (existing != null) {
                     // Keep whichever has newer update or merge days conservatively when timestamps match
                     if (dto.updatedAt >= existing.updatedAt) {
-                        dto.toEntity(existingId = existing.id)
+                        dto.toEntity(
+                            existingId = existing.id,
+                            existingDays = existing.days,
+                            existingDayTimestamps = existing.dayTimestamps
+                        )
                     } else {
                         existing
                     }

@@ -680,7 +680,8 @@ private fun AppsScriptGuideDialog(
               taken: Number(r[6]) || 0,
               serviceFee: Number(r[7]) || 0,
               days: r[9] ? JSON.parse(r[9]) : {},
-              updatedAt: Number(r[10]) || 0
+              updatedAt: Number(r[10]) || 0,
+              dayTimestamps: r[11] ? JSON.parse(r[11]) : {}
             });
           }
           return ContentService.createTextOutput(JSON.stringify({ members: members }))
@@ -691,9 +692,9 @@ private fun AppsScriptGuideDialog(
           var data = JSON.parse(e.postData.contents);
           var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
           sheet.clearContents();
-          sheet.appendRow(["Serial","MemberID","Name","Phone","DailyRate","Collected","Taken","ServiceFee","Balance","DaysJSON","UpdatedAt"]);
+          sheet.appendRow(["Serial","MemberID","Name","Phone","DailyRate","Collected","Taken","ServiceFee","Balance","DaysJSON","UpdatedAt","DayTimestampsJSON"]);
           (data.members || []).forEach(function(m) {
-            sheet.appendRow([m.serial, m.memberId, m.name, m.phone, m.dailyRate, m.collected, m.taken, m.serviceFee, m.balance, JSON.stringify(m.days || {}), m.updatedAt]);
+            sheet.appendRow([m.serial, m.memberId, m.name, m.phone, m.dailyRate, m.collected, m.taken, m.serviceFee, m.balance, JSON.stringify(m.days || {}), m.updatedAt, JSON.stringify(m.dayTimestamps || {})]);
           });
           return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
             .setMimeType(ContentService.MimeType.JSON);

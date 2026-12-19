@@ -1,8 +1,10 @@
 package com.example.ui.components
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -49,6 +51,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.ImageLoader
+import coil.compose.AsyncImage
+import coil.decode.GifDecoder
+import coil.decode.ImageDecoderDecoder
+import coil.request.ImageRequest
 import com.example.R
 import com.example.security.FormatUtils
 import com.example.ui.theme.CardOutline
@@ -100,6 +107,51 @@ fun BalanceText(
     )
 }
 
+object RaayGifImageLoader {
+    @Volatile
+    private var instance: ImageLoader? = null
+
+    fun get(context: Context): ImageLoader {
+        return instance ?: synchronized(this) {
+            instance ?: ImageLoader.Builder(context.applicationContext)
+                .components {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        add(ImageDecoderDecoder.Factory())
+                    } else {
+                        add(GifDecoder.Factory())
+                    }
+                }
+                .build()
+                .also { instance = it }
+        }
+    }
+}
+
+@Composable
+fun AnimatedRaayGifImage(
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Fit,
+    contentDescription: String = "ኣርማ ራኣይ ዕቁብ"
+) {
+    val context = LocalContext.current
+    val imageLoader = RaayGifImageLoader.get(context)
+    val fallbackPainter = painterResource(id = R.drawable.raay_equb_logo)
+    val request = androidx.compose.runtime.remember(context) {
+        ImageRequest.Builder(context)
+            .data(R.raw.raay_equb_logo_anim)
+            .build()
+    }
+    AsyncImage(
+        model = request,
+        imageLoader = imageLoader,
+        contentDescription = contentDescription,
+        placeholder = fallbackPainter,
+        error = fallbackPainter,
+        contentScale = contentScale,
+        modifier = modifier
+    )
+}
+
 @Composable
 fun RaayLogoAvatar(
     size: Dp = 56.dp,
@@ -109,16 +161,15 @@ fun RaayLogoAvatar(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(Color.White)
+            .background(DarkGreenDeep)
             .border(width = 2.dp, color = GoldHighlight, shape = CircleShape)
-            .padding(4.dp)
             .clip(CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Image(
             painter = painterResource(id = R.drawable.raay_equb_logo),
             contentDescription = "ኣርማ ራኣይ ዕቁብ",
-            contentScale = ContentScale.Fit,
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape)

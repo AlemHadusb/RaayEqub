@@ -141,6 +141,14 @@ object FormatUtils {
         return String.format(Locale.US, "%d:%02d %s", ethHour, minute, period)
     }
 
+    fun isSameCalendarDay(ts1: Long, ts2: Long): Boolean {
+        if (ts1 <= 0L || ts2 <= 0L) return false
+        val c1 = Calendar.getInstance().apply { timeInMillis = ts1 }
+        val c2 = Calendar.getInstance().apply { timeInMillis = ts2 }
+        return c1.get(Calendar.YEAR) == c2.get(Calendar.YEAR) &&
+            c1.get(Calendar.DAY_OF_YEAR) == c2.get(Calendar.DAY_OF_YEAR)
+    }
+
     fun formatTimestamp(timestampMillis: Long): String {
         if (timestampMillis <= 0L) return "ገና ኣይተመሳሰለን"
         return "${formatEthiopianDate(timestampMillis)} • ${formatEthiopianTime(timestampMillis)}"

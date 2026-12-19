@@ -58,6 +58,7 @@ class ExampleRobolectricTest {
     assertEquals(json, restoredText)
 
     val logoUri = MemberMiniAppGenerator.loadLogoDataUri(context)
+    assertTrue(logoUri.startsWith("data:image/png;base64,"))
     val html = MemberMiniAppGenerator.generateHtml("https://script.google.com/macros/s/demo/exec", logoUri)
     val htmlResult = FileExportImportHelper.saveExportFile(
       context = context,
@@ -67,5 +68,34 @@ class ExampleRobolectricTest {
     )
     assertNotNull(htmlResult)
     assertTrue(htmlResult!!.cacheFile.exists())
+  }
+
+  @Test
+  fun `room persists day timestamps and computes today income sum accurately`() = kotlinx.coroutines.runBlocking {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val db = androidx.room.Room.inMemoryDatabaseBuilder(context, com.example.data.local.EqubDatabase::class.java)
+      .allowMainThreadQueries()
+      .build()
+    try {
+      val repo = com.example.data.repository.EqubRepository(
+        db.memberDao(),
+        com.example.data.local.AppPreferences(context),
+        com.example.data.remote.GoogleSheetSyncService()
+      )
+      val id1 = repo.saveNewMember(1, "ኪብሮም", "RQ-01", "0914556677", 10_000L, 0L, 0L).getOrThrow()
+      val today = System.currentTimeMillis()
+      val yesterday = today - 24 * 60 * 60 * 1000L
+
+      repo.recordDayPayment(id1, 1, 10_000L, yesterday).getOrThrow()
+      repo.recordDayPayment(id1, 2, 10_000L, today).getOrThrow()
+      repo.recordDayPayment(id1, 3, 15_000L, today).getOrThrow()
+
+      val members = db.memberDao().getAllMembersOnce()
+      val summary = com.example.ui.viewmodel.EqubViewModel.computeSummary(members, today)
+      assertEquals(35_000L, summary.totalCollected)
+      assertEquals(25_000L, summary.todayIncome)
+    } finally {
+      db.close()
+    }
   }
 }

@@ -21,17 +21,37 @@ data class RemoteMemberDto(
     val phone: String = "",
     val dailyRate: Long = 0L,
     val days: Map<String, Long> = emptyMap(),
+    val dayTimestamps: Map<String, Long> = emptyMap(),
     val collected: Long = 0L,
     val taken: Long = 0L,
     val serviceFee: Long = 0L,
     val balance: Long = 0L,
     val updatedAt: Long = System.currentTimeMillis()
 ) {
-    fun toEntity(existingId: Long = 0L): EqubMember {
+    fun toEntity(
+        existingId: Long = 0L,
+        existingDays: Map<Int, Long> = emptyMap(),
+        existingDayTimestamps: Map<Int, Long> = emptyMap()
+    ): EqubMember {
         val parsedDays = days.mapNotNull { (key, value) ->
             val day = key.toIntOrNull()
             if (day != null && day in 1..180 && value > 0L) day to value else null
         }.toMap()
+
+        val parsedRemoteTimestamps = dayTimestamps.mapNotNull { (key, value) ->
+            val day = key.toIntOrNull()
+            if (day != null && day in 1..180 && value > 0L && parsedDays.containsKey(day)) day to value else null
+        }.toMap()
+
+        val mergedTimestamps = if (parsedRemoteTimestamps.isNotEmpty()) {
+            parsedRemoteTimestamps
+        } else {
+            parsedDays.mapNotNull { (day, amt) ->
+                val prevAmt = existingDays[day]
+                val prevTs = existingDayTimestamps[day]
+                if (prevAmt == amt && prevTs != null && prevTs > 0L) day to prevTs else null
+            }.toMap()
+        }
 
         return EqubMember(
             id = existingId,
@@ -41,6 +61,7 @@ data class RemoteMemberDto(
             phone = phone.trim(),
             dailyRate = dailyRate.coerceAtLeast(0L),
             days = parsedDays,
+            dayTimestamps = mergedTimestamps,
             taken = taken.coerceAtLeast(0L),
             serviceFee = serviceFee.coerceAtLeast(0L),
             updatedAt = if (updatedAt > 0L) updatedAt else System.currentTimeMillis()
@@ -52,6 +73,9 @@ data class RemoteMemberDto(
             val dayMap = member.days
                 .filter { it.key in 1..180 && it.value > 0L }
                 .mapKeys { it.key.toString() }
+            val tsMap = member.dayTimestamps
+                .filter { it.key in 1..180 && it.value > 0L && member.days[it.key] != null }
+                .mapKeys { it.key.toString() }
             return RemoteMemberDto(
                 serial = member.serial,
                 name = member.name,
@@ -59,6 +83,7 @@ data class RemoteMemberDto(
                 phone = member.phone,
                 dailyRate = member.dailyRate,
                 days = dayMap,
+                dayTimestamps = tsMap,
                 collected = member.collected,
                 taken = member.taken,
                 serviceFee = member.serviceFee,

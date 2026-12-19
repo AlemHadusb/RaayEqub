@@ -32,7 +32,19 @@ class EqubMathAndSecurityTest {
 
     @Test
     fun summaryCalculationAggregatesAllMembers() {
-        val m1 = EqubMember.seedSampleMember() // collected 40k, taken 150k, fee 20k, bal -130k
+        val today = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 19, 10, 30, 0)
+        }.timeInMillis
+        val yesterday = today - 24 * 60 * 60 * 1000L
+
+        // m1: day 1 (20k) + day 2 (10k) paid today, day 3 (10k) paid yesterday -> 30k today
+        val m1 = EqubMember.seedSampleMember().copy(
+            dayTimestamps = mapOf(
+                1 to today,
+                2 to today - 60_000L,
+                3 to yesterday
+            )
+        )
         val m2 = EqubMember(
             serial = 2,
             name = "ሰላም",
@@ -40,9 +52,10 @@ class EqubMathAndSecurityTest {
             phone = "0911223344",
             dailyRate = 5_000L,
             days = mapOf(1 to 50_000L),
+            dayTimestamps = mapOf(1 to today),
             taken = 0L,
             serviceFee = 5_000L
-        ) // bal +45k
+        ) // bal +45k, 50k today
         val m3 = EqubMember(
             serial = 3,
             name = "ሃይለ",
@@ -50,16 +63,17 @@ class EqubMathAndSecurityTest {
             phone = "0922334455",
             dailyRate = 5_000L,
             days = mapOf(1 to 10_000L),
+            dayTimestamps = mapOf(1 to yesterday),
             taken = 8_000L,
             serviceFee = 2_000L
-        ) // bal 0
+        ) // bal 0, 0 today
 
-        val summary = EqubViewModel.computeSummary(listOf(m1, m2, m3))
+        val summary = EqubViewModel.computeSummary(listOf(m1, m2, m3), referenceMillis = today)
         assertEquals(3, summary.totalMembers)
         assertEquals(100_000L, summary.totalCollected)
         assertEquals(158_000L, summary.totalTaken)
         assertEquals(27_000L, summary.totalServiceFee)
-        assertEquals(20_000L, summary.totalDailyRate)
+        assertEquals(80_000L, summary.todayIncome)
         assertEquals(-85_000L, summary.netBalance)
         assertEquals(1, summary.negativeCount)
         assertEquals(1, summary.positiveCount)
