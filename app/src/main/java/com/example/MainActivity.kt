@@ -122,7 +122,7 @@ fun RaayEqubApp(
     var showIntroSplash by rememberSaveable { mutableStateOf(true) }
     var showAddMemberDialog by remember { mutableStateOf(false) }
     var suggestedSerial by remember { mutableStateOf(1) }
-    var suggestedMemberId by remember { mutableStateOf("RQ-01") }
+    var suggestedMemberId by remember { mutableStateOf("001") }
 
     val openAddMemberDialog = {
         viewModel.getSuggestedNextSerialAndId { serial, mId ->

@@ -9,6 +9,7 @@ import com.example.data.remote.RemoteMemberDto
 import com.example.data.remote.SyncResult
 import com.example.security.SecurityUtils
 import kotlinx.coroutines.flow.Flow
+import java.util.Locale
 
 class EqubRepository(
     private val memberDao: MemberDao,
@@ -32,9 +33,16 @@ class EqubRepository(
     }
 
     suspend fun getNextSerialAndMemberId(): Pair<Int, String> {
-        val nextSerial = memberDao.getMaxSerial() + 1
-        val formatted = String.format("%02d", nextSerial)
-        return nextSerial to "RQ-$formatted"
+        val existingMembers = memberDao.getAllMembersOnce()
+        val nextSerial = (existingMembers.maxOfOrNull { it.serial } ?: 0) + 1
+        val existingIds = existingMembers.map { it.memberId.trim().uppercase() }.toSet()
+        var candidateNum = nextSerial.coerceAtLeast(1)
+        var candidateId = String.format(Locale.US, "%03d", candidateNum)
+        while (existingIds.contains(candidateId)) {
+            candidateNum++
+            candidateId = String.format(Locale.US, "%03d", candidateNum)
+        }
+        return nextSerial to candidateId
     }
 
     suspend fun saveNewMember(

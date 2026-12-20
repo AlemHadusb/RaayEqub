@@ -19,7 +19,7 @@ class EqubMathAndSecurityTest {
         val sample = EqubMember.seedSampleMember()
         assertEquals(1, sample.serial)
         assertEquals("ኣለም ሓዱሽ", sample.name)
-        assertEquals("RQ-01", sample.memberId)
+        assertEquals("001", sample.memberId)
         assertEquals("0985005583", sample.phone)
         assertEquals(10_000L, sample.dailyRate)
         assertEquals(40_000L, sample.collected)

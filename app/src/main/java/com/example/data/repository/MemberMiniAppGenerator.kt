@@ -119,7 +119,7 @@ object MemberMiniAppGenerator {
         <h2>መዝገበይ ክፈት</h2>
         <p class="sub">መፍለይ ቁፅርኹምን ስልክኹምን ብምእታው ዝተኣከበ ብር፣ ዝወሰድኩምዎን Balanceን ክትርእዩ ትኽእሉ።</p>
         <label for="memberIdInput">መፍለይ ቁፅሪ (Member ID)</label>
-        <input id="memberIdInput" type="text" placeholder="ንኣብነት፡ RQ-01" autocomplete="off" />
+        <input id="memberIdInput" type="text" placeholder="ንኣብነት፡ 001" autocomplete="off" />
         <label for="phoneInput">ስልኪ (Phone)</label>
         <input id="phoneInput" type="tel" placeholder="09..." autocomplete="tel" />
         <div id="loginError" class="err"></div>

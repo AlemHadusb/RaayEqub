@@ -63,7 +63,7 @@ data class EqubMember(
         fun seedSampleMember(): EqubMember = EqubMember(
             serial = 1,
             name = "ኣለም ሓዱሽ",
-            memberId = "RQ-01",
+            memberId = "001",
             phone = "0985005583",
             dailyRate = 10_000L,
             days = mapOf(

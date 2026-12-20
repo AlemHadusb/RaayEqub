@@ -91,7 +91,7 @@ fun MemberFormDialog(
                         value = memberId,
                         onValueChange = { memberId = it.uppercase() },
                         label = { Text("መፍለይ ቁፅሪ") },
-                        placeholder = { Text("RQ-02") },
+                        placeholder = { Text("001") },
                         singleLine = true,
                         modifier = Modifier
                             .weight(0.6f)

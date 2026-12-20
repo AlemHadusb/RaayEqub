@@ -633,7 +633,7 @@ fun LoginScreen(
                                 onClearError()
                             },
                             label = { Text("መፍለይ ቁፅሪ (Member ID)") },
-                            placeholder = { Text("ንኣብነት፡ RQ-01") },
+                            placeholder = { Text("ንኣብነት፡ 001") },
                             leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),

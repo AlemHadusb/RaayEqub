@@ -98,4 +98,27 @@ class ExampleRobolectricTest {
       db.close()
     }
   }
+
+  @Test
+  fun `suggested default member id uses 3-digit 001 format sequentially`() = kotlinx.coroutines.runBlocking {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val db = androidx.room.Room.inMemoryDatabaseBuilder(context, com.example.data.local.EqubDatabase::class.java)
+      .allowMainThreadQueries()
+      .build()
+    try {
+      val repo = com.example.data.repository.EqubRepository(
+        db.memberDao(),
+        com.example.data.local.AppPreferences(context),
+        com.example.data.remote.GoogleSheetSyncService()
+      )
+      assertEquals(1 to "001", repo.getNextSerialAndMemberId())
+      repo.saveNewMember(1, "ኣባል 1", "001", "0911111111", 1_000L, 0L, 0L).getOrThrow()
+      assertEquals(2 to "002", repo.getNextSerialAndMemberId())
+
+      repo.saveNewMember(7, "ኣባል 7", "007", "0977777777", 1_000L, 0L, 0L).getOrThrow()
+      assertEquals(8 to "008", repo.getNextSerialAndMemberId())
+    } finally {
+      db.close()
+    }
+  }
 }

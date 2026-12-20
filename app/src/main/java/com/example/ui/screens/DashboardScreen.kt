@@ -368,7 +368,7 @@ fun DashboardScreen(
                 )
             }
 
-            items(members.take(5), key = { it.id }) { member ->
+            items(members, key = { it.id }) { member ->
                 DashboardMemberRow(
                     member = member,
                     onClick = { onMemberClick(member.id) }
